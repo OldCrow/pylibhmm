@@ -73,9 +73,9 @@ Wheel builds follow the fleet wheel contract
 the standard is the single copy, so do not restate it here.
 The release checklist is in `docs/DEVELOPMENT.md`.
 
-PRs merge by squash or rebase; merge commits are disabled. No check is
-required on `main`, so GitHub auto-merge would merge at once: read the PR's
-CI run, then merge by hand. Documentation-only pushes to `main` start no CI
+`main` requires verified signatures. PRs merge by squash only; merge
+commits, rebase-merge and auto-merge are disabled. No check is required on
+`main`: read the PR's CI run, then merge by hand. Documentation-only pushes to `main` start no CI
 run (`paths-ignore`).
 
 ## Reading map — load on demand, not preemptively
