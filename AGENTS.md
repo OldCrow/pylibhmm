@@ -188,6 +188,11 @@ Release checklist:
 4. Wheel portability considerations reviewed against `docs/COMPATIBILITY.md`.
 5. `pre-commit run --all-files` (ruff check/format included) and `scripts/lint-cpp.sh` pass (enforced by ci.yml's `precommit` and `lint` jobs; ruff is pinned by the hook `rev` in `.pre-commit-config.yaml` — bump it deliberately).
 
+PRs merge by squash or rebase; merge commits are disabled. No check is
+required on `main`, so GitHub auto-merge would merge at once: read the PR's
+CI run, then merge by hand. Documentation-only pushes to `main` start no CI
+run (`paths-ignore`).
+
 ## Reading map — load on demand, not preemptively
 - Full architecture detail (build model, dependency resolution,
   `_common.h`/`__init__.py` design, type-stub policy) → `docs/DEVELOPMENT.md`.
