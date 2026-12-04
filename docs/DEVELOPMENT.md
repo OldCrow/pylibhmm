@@ -12,6 +12,14 @@ pip install -e ".[test]"
 pip install . -v
 ```
 
+`pip install -e` (scikit-build-core) is the authoritative path.
+`CMakePresets.json` (schema 6, min CMake 3.25) exists only for direct-CMake
+debugging, e.g. exercising the extension build outside pip: `release` →
+`build/`, `debug` → `build-debug/`. No project extras, no `generator` field.
+Deviation from the CMake house style: the build prefers a local `../libhmm`
+sibling over the pinned `FetchContent` tag (dev-loop speed); CI has no
+sibling and exercises the pin.
+
 ## Test
 
 ```bash
@@ -24,8 +32,12 @@ pytest tests -v --tb=short
 - `src/pylibhmm/_core.cpp` — nanobind module
 - `src/pylibhmm/_common.h` — NumPy/libhmm conversion helpers
 - `src/pylibhmm/__init__.py` — Python wrappers/validation
+- `src/pylibhmm/__init__.pyi`, `src/pylibhmm/_core.pyi` — type stubs
 - `tests/` — pytest suite
 - `examples/` — sample usage
+- `docs/` — API and contributor docs; `docs/PARITY.md` is the libhmm ↔ pylibhmm
+  parity ledger (verified behavior, intentional divergences, open items):
+  check it before and update it after any binding-parity review
 
 ## Architecture
 
@@ -93,3 +105,61 @@ When changing `_core.cpp` bindings:
 2. Update `__init__.pyi` and `_core.pyi`
 3. Add or update tests for new API behavior
 4. Keep docs in `README.md` and `docs/API.md` aligned
+
+## Linting
+
+**Pre-commit** (`.pre-commit-config.yaml`): enable locally with
+`python -m pip install pre-commit`, then `python -m pre_commit install`. The
+`precommit` CI job runs the same config on all files and is the gate; the
+local hook is opt-in per clone.
+
+**Python** (`src/pylibhmm`, `tests/`, `examples/`, `.pyi` stubs included):
+ruff via pre-commit, config in `pyproject.toml`; its only version pin is the
+hook `rev`.
+
+```bash
+python -m pre_commit run ruff-check --all-files
+python -m pre_commit run ruff-format --all-files   # applied repo-wide at v0.11.1+ (issue #13)
+```
+
+`B` (flake8-bugbear) was adopted at 0.12.0 after confirming every
+previously-blind `pytest.raises(Exception)` site raises `ValueError`
+(nanobind's translation of `std::invalid_argument`); tests assert that exact
+type.
+
+**Type checking**: pyright runs via the editor/agent language server only,
+not CI (`[tool.pyright]` points it at `.venv`); baseline is 0 errors. mypy
+(issue #16) runs in CI (`[tool.mypy]`, `lint` job) and targets
+`src/pylibhmm/__init__.py` explicitly: `__init__.pyi` sits next to it, and
+mypy's stub-shadowing rule means a directory/package target resolves to the
+`.pyi` and silently skips the `.py` body. Not full `strict`.
+
+```bash
+mypy
+```
+
+**C++ binding layer** (`_core.cpp`, `_common.h`): `scripts/lint-cpp.sh` is
+its own cppcheck invocation, not a copy of libhmm's. It needs
+`--language=c++` (cppcheck misparses `_common.h` as C otherwise) and
+suppresses findings from libhmm's headers by path (libhmm's concern). The
+suppression list otherwise matches libhmm's. It needs a local `../libhmm`
+checkout.
+
+```bash
+bash scripts/lint-cpp.sh
+```
+
+## Release checklist
+
+1. `pytest` passes on the local platform.
+2. The CI matrix passes on Linux/macOS/Windows.
+3. API docs and stubs are updated.
+4. Wheel portability reviewed against `docs/COMPATIBILITY.md`.
+5. `pre-commit run --all-files` and `scripts/lint-cpp.sh` pass (CI's
+   `precommit` and `lint` jobs enforce both; bump the ruff hook `rev` in
+   `.pre-commit-config.yaml` deliberately).
+
+Wheel builds follow the fleet wheel contract
+([CI House Style §9](https://github.com/OldCrow/standards/blob/main/CI-HOUSE-STYLE.md#9-wheel-builds-pylibhmm-pylibstats)),
+settled here at v0.10.0; §9 carries the rules and the incidents behind them
+(this repo's 0.9.2/0.9.3 `requires-python` mismatch included).

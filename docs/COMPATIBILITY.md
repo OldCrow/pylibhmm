@@ -5,10 +5,23 @@
 - Python: 3.11+
 - C++: C++20 compiler
 - CMake: 3.25+
+- Linux: GCC >= 12 or Clang >= 14 (C++20). Without a local `../libhmm`,
+  CMake fetches libhmm at the pinned `GIT_TAG`.
+- macOS: 13 Ventura minimum, inherited from `libhmm` v4. Catalina (10.15) is
+  unsupported; the `LIBHMM_ALLOW_UNSUPPORTED_CATALINA_HOMEBREW_LIBCXX` option
+  it used was removed in libhmm v4 (see libhmm MIGRATION.md). Build the
+  extension and `libhmm` for the same architecture as the active Python.
+- Windows (MSVC): the Visual Studio CMake generator locates its own
+  toolchain, so no per-session `vcvars` activation; non-VS generators and
+  direct `cl.exe` use still need it. Do not pin a generator locally. Setup,
+  Smart App Control and CMake version:
+  [WINDOWS-TOOLCHAIN.md](https://github.com/OldCrow/standards/blob/main/WINDOWS-TOOLCHAIN.md).
 
 ## libhmm version
 
-Current binding baseline is `libhmm` tag `v3.4.0`.
+The binding builds against the `libhmm` tag named by `GIT_TAG` in
+`CMakeLists.txt`. That line is the only place the version is stated, and
+the weekly `pin-currency` CI job reads it there.
 
 ## SIMD and wheel portability
 

@@ -111,7 +111,7 @@ pytest
 
 ## Dependency strategy
 
-`pylibhmm` prefers a local sibling `../libhmm` source tree if present. If not found, CMake falls back to `FetchContent` for `libhmm` tag `v4.2.5`.
+`pylibhmm` prefers a local sibling `../libhmm` source tree if present. If not found, CMake falls back to `FetchContent` at the `libhmm` tag named by `GIT_TAG` in `CMakeLists.txt`.
 
 ## Notes on wheel portability
 
