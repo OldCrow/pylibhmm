@@ -63,6 +63,14 @@ Run bare `mypy`, never `mypy src/pylibhmm`: `__init__.pyi` shadows
 `__init__.py`, so a directory target silently skips the `.py` body.
 `docs/DEVELOPMENT.md` (Linting) has the rest.
 
+Pyright reads `[tool.pyright]` from the directory its server starts in. The
+pyright-lsp plugin starts it in the session's working directory, so a session
+opened above this repo type-checks against the system Python: the repo
+`.venv` and the editable install are invisible, and `reportMissingModuleSource`
+fires on the compiled `_core` import (seen 2026-09-01). That warning is not a
+repo defect. Open the session in the repo, or run `pyright src/pylibhmm` from
+the repo root, which is the authoritative check.
+
 ## CI / Validation
 
 Fleet-wide workflow rules (runner budget, bounded parallelism, ISA hazards on
