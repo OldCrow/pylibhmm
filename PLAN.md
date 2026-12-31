@@ -46,9 +46,12 @@
   - Runner labels float, except two in `wheels.yml`, each with its reason
     beside it (#48): `ubuntu-24.04-arm` (no floating arm64 Linux label)
     and `macos-15-intel` (see Known Gaps).
-  - The canaries run weekly (Monday; `ci.yml` 03:20, `wheels.yml` 03:25
+  - The canaries run weekly (Saturday; `ci.yml` 03:20, `wheels.yml` 03:25
     UTC). A `canary-report` job in each opens a "Canary failed" issue, or
     comments on the open one (#49). `pin-currency` therefore runs weekly.
+    Saturday because macOS runners are least contended then; GitHub starts
+    scheduled runs hours late.
+  - A change to lint-tool pins only skips the build matrix (`changes` job).
   - Pre-commit (#50): file-hygiene hooks and ruff, enforced by a
     `precommit` CI job on all files. ruff left the `lint` job; the hook
     `rev` is its only pin (0.17.4 since #52). `.gitattributes` sets LF.
