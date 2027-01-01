@@ -9,10 +9,13 @@ __pycache__/
 .mypy_cache/
 .venv/
 venv/
-build/
+build*/
 dist/
 wheelhouse/
 CMakeUserPresets.json
+compile_commands.json
+.cache/
 *.egg-info/
 .idea/
 .vscode/
+.DS_Store
